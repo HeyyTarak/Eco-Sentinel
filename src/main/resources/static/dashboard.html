@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Sentinel AI · Command Center</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { background-color: #0b0f19; font-family: 'Inter', sans-serif; color: #e2e8f0; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; } /* Better coding font */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Custom Scrollbar for the console */
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="p-4 md:p-6 min-h-screen relative overflow-x-hidden">
+
+<div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10">
+    <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-green-900/20 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-blue-900/10 rounded-full blur-[120px]"></div>
+</div>
+
+<div class="max-w-[1600px] mx-auto space-y-6">
+
+    <header class="flex justify-between items-center pb-4 border-b border-gray-800">
+        <div>
+            <h1 class="text-3xl font-light tracking-tight text-white">
+                <span class="font-bold text-green-400">ECO</span>SENTINEL
+            </h1>
+            <p class="text-xs text-gray-500 mt-1 tracking-widest uppercase">Sustainable Code Intelligence</p>
+        </div>
+        <div id="connection-status" class="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20 transition-all">
+            <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span> Offline
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-5 border-l-4 border-green-500">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Carbon Reduction</h3>
+                <i class="fa-solid fa-leaf text-green-500/50"></i>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span id="kpi-carbon" class="text-3xl font-bold text-white">0.00</span>
+                <span class="text-sm text-green-400">gCO2e</span>
+            </div>
+        </div>
+
+        <div class="glass rounded-xl p-5 border-l-4 border-blue-500">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Storage Reclaimed</h3>
+                <i class="fa-solid fa-database text-blue-500/50"></i>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span id="kpi-space" class="text-3xl font-bold text-white">0.00</span>
+                <span class="text-sm text-blue-400">MB</span>
+            </div>
+        </div>
+
+        <div class="glass rounded-xl p-5 border-l-4 border-yellow-500">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Energy Impact</h3>
+                <i class="fa-solid fa-bolt text-yellow-500/50"></i>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span id="kpi-energy" class="text-3xl font-bold text-white">0.00</span>
+                <span class="text-sm text-yellow-400">kWh</span>
+            </div>
+        </div>
+
+        <div class="glass rounded-xl p-5 border-l-4 border-rose-500">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Bloat Count</h3>
+                <i class="fa-solid fa-skull text-rose-500/50"></i>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span id="kpi-zombies" class="text-3xl font-bold text-white">0</span>
+                <span class="text-sm text-rose-400">Libs</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <div class="glass rounded-xl p-4 flex flex-col md:flex-row gap-3 items-center">
+                <div class="flex-1 w-full relative">
+                    <i class="fa-brands fa-github absolute left-3 top-3 text-gray-500"></i>
+                    <input id="repo-input" type="text" placeholder="owner/repo (e.g. facebook/react)"
+                           class="w-full bg-gray-900/50 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500/50 transition font-mono">
+                </div>
+                <div class="w-full md:w-24 relative">
+                    <span class="absolute left-3 top-2.5 text-gray-500 text-sm">#</span>
+                    <input id="pr-input" type="number" placeholder="PR"
+                           class="w-full bg-gray-900/50 border border-gray-700 rounded-lg pl-6 pr-4 py-2.5 text-sm text-white focus:border-green-500 focus:outline-none transition font-mono">
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button onclick="runAudit()" class="flex-1 md:flex-none bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-eye"></i> Audit
+                    </button>
+                    <button onclick="runJanitor()" class="flex-1 md:flex-none bg-green-600 hover:bg-green-500 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-green-500/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-broom"></i> Clean
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass rounded-xl flex-1 h-[600px] flex flex-col overflow-hidden border border-gray-700">
+                <div class="bg-gray-800/50 px-4 py-2 border-b border-gray-700 flex items-center gap-2">
+                    <div class="flex gap-1.5">
+                        <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                    </div>
+                    <span class="text-xs text-gray-400 font-mono ml-2">sentinel-ai-core — v2.5.0</span>
+                </div>
+
+                <div class="relative flex-1 bg-black/40 p-5 overflow-y-auto custom-scroll">
+                    <div id="loading-spinner" class="hidden absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-sm z-10">
+                        <div class="text-center">
+                            <div class="w-10 h-10 border-2 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                            <p class="text-green-400 text-xs font-mono animate-pulse">ANALYZING NEURAL PATTERNS...</p>
+                        </div>
+                    </div>
+                    <div id="console-output" class="font-mono text-sm leading-relaxed text-gray-300">
+                        <div class="mb-2"><span class="text-green-500">root@sentinel:~$</span> system initialized.</div>
+                        <div class="mb-2 text-gray-500">Waiting for target repository...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+            <div class="glass rounded-xl p-5 flex flex-col h-[290px]">
+                <h3 class="text-xs font-bold text-gray-400 uppercase mb-4 tracking-wider">Code Composition</h3>
+                <div class="flex-1 flex items-center justify-center relative">
+                    <canvas id="compositionChart"></canvas>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="text-center">
+                            <span id="bloat-percent" class="block text-2xl font-bold text-white">0%</span>
+                            <span class="text-[10px] text-gray-500 uppercase">Bloat</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-xl p-5 flex flex-col h-[290px]">
+                <h3 class="text-xs font-bold text-gray-400 uppercase mb-4 tracking-wider">Projected Energy Impact</h3>
+                <div class="flex-1 w-full">
+                    <canvas id="energyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- CHART SETUP ---
+    let compChart, nrgChart;
+
+    function initCharts() {
+        // 1. Doughnut Chart
+        const ctx1 = document.getElementById('compositionChart').getContext('2d');
+        compChart = new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Clean Code', 'Zombie Bloat'],
+                datasets: [{
+                    data: [100, 0],
+                    backgroundColor: ['#10b981', '#f43f5e'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '80%',
+                plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }
+            }
+        });
+
+        // 2. Bar Chart
+        const ctx2 = document.getElementById('energyChart').getContext('2d');
+        nrgChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Current', 'Optimized'],
+                datasets: [{
+                    label: 'kWh / Year',
+                    data: [0, 0],
+                    backgroundColor: ['#f59e0b', '#10b981'],
+                    borderRadius: 4,
+                    barThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // --- API INTERACTIONS ---
+
+    async function runJanitor() {
+        setLoading(true);
+        try {
+            const res = await fetch('http://localhost:8080/api/janitor/scan');
+            const data = await res.json();
+
+            // 1. Update KPIs
+            animateValue("kpi-carbon", parseFloat(data.carbonSavingsGrams));
+            animateValue("kpi-space", parseFloat(data.spaceSavedMB));
+            animateValue("kpi-energy", parseFloat(data.energySavedKWh));
+            animateValue("kpi-zombies", data.zombieCount);
+
+            // 2. Update Charts
+            updateCharts(data);
+
+            // 3. Console Log
+            const table = data.zombieLibraries.map(lib => ` > ${lib}`).join('\n');
+            logToConsole(`SCAN COMPLETE.\n[+] Found ${data.zombieCount} zombie libraries.\n[+] Potential savings: ${data.spaceSavedMB} MB.\n\nZOMBIE LIBS:\n${table}`);
+        } catch (e) {
+            logToConsole("Error: Could not reach Janitor Service.", true);
+        }
+        setLoading(false);
+    }
+
+    async function runAudit() {
+        const repo = document.getElementById('repo-input').value;
+        const pr = document.getElementById('pr-input').value;
+        if(!repo || !pr) return logToConsole("Error: Please enter Repo and PR #", true);
+
+        setLoading(true);
+        logToConsole(`Initiating AI Audit for ${repo} PR#${pr}...`);
+
+        try {
+            const [o, r] = repo.split('/');
+            const res = await fetch(`http://localhost:8080/api/github/analyze?owner=${o}&repo=${r}&pr=${pr}`);
+            const text = await res.text();
+            // Format the AI response slightly for better terminal reading
+            const formatted = text.replace(/\*\*/g, "").replace(/#/g, "");
+            logToConsole("AI AUDIT RESULTS:\n-----------------\n" + formatted);
+        } catch (e) {
+            logToConsole("Error: AI Service unreachable.", true);
+        }
+        setLoading(false);
+    }
+
+    // --- HELPER FUNCTIONS ---
+
+    function updateCharts(data) {
+        const bloat = parseFloat(data.spaceSavedMB);
+        const baseProject = 150;
+
+        // Update Center Text
+        const total = bloat + baseProject;
+        const percent = ((bloat / total) * 100).toFixed(1);
+        document.getElementById('bloat-percent').innerText = percent + "%";
+        if(bloat > 0) document.getElementById('bloat-percent').className = "block text-2xl font-bold text-red-400";
+        else document.getElementById('bloat-percent').className = "block text-2xl font-bold text-green-400";
+
+        // Update Doughnut
+        compChart.data.datasets[0].data = [baseProject, bloat];
+        compChart.update();
+
+        // Update Bar Chart
+        const savedEnergy = parseFloat(data.energySavedKWh);
+        const baseEnergy = 0.5;
+        nrgChart.data.datasets[0].data = [baseEnergy + savedEnergy, baseEnergy];
+        nrgChart.update();
+    }
+
+    function logToConsole(msg, isError = false) {
+        const consoleDiv = document.getElementById('console-output');
+        const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+        const color = isError ? 'text-red-400' : 'text-green-400';
+        const content = `<div class="mb-3 animate-fade-in border-l-2 ${isError ? 'border-red-500' : 'border-green-500'} pl-3">
+                            <span class="text-gray-500 text-xs">[${time}]</span>
+                            <span class="${color} font-bold block mb-1">SYSTEM MESSAGE:</span>
+                            <span class="text-gray-300 whitespace-pre-wrap">${msg}</span>
+                         </div>`;
+        consoleDiv.innerHTML += content;
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+    }
+
+    function setLoading(state) {
+        document.getElementById('loading-spinner').classList.toggle('hidden', !state);
+    }
+
+    function animateValue(id, end) {
+        const obj = document.getElementById(id);
+        let start = 0;
+        const duration = 1000;
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const value = progress * (end - start) + start;
+            obj.innerHTML = value.toFixed(id === 'kpi-zombies' ? 0 : 2);
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    // Health Check
+    setInterval(async () => {
+        const pill = document.getElementById('connection-status');
+        try {
+            await fetch('http://localhost:8080/api/janitor/scan');
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Online`;
+            pill.className = "flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20 transition-all";
+        } catch (e) {
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Offline`;
+            pill.className = "flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20 transition-all";
+        }
+    }, 5000);
+
+    initCharts();
+</script>
+</body>
+</html>
