@@ -97,7 +97,7 @@ Modules:
 * React Dashboard
 * Jenkins Plugin Integration
 
----
+----
 
 # Core Features
 
